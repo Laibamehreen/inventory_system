@@ -160,7 +160,7 @@ public class AuthFlowE2ETest {
 
         Long createdUserId = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asLong();
 
-        // 3. Owner disables the user
+        // 3. Owner disables  user
         UserStatusRequest statusRequest = new UserStatusRequest(false);
         mockMvc.perform(patch("/api/v1/users/" + createdUserId + "/status")
                         .header("Authorization", ownerToken)
@@ -169,7 +169,7 @@ public class AuthFlowE2ETest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enabled").value(false));
 
-        // 4. Verify disabled user cannot log in
+        // 4. Verify disabled
         LoginRequest disabledLogin = new LoginRequest("new_sales_rep", "SalesPass@123");
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

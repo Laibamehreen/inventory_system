@@ -113,7 +113,7 @@ public class ProductFlowE2ETest {
     @DisplayName("E2E: Owner creates product -> Product is persisted -> Sales user retrieves product list")
     void fullProductCreationAndRetrievalFlow() throws Exception {
         CreateProductRequest createRequest = new CreateProductRequest();
-        createRequest.setName("Ergonomic Chair");
+        createRequest.setName(" Chair");
         createRequest.setSku("CHR-900");
         createRequest.setPrice(BigDecimal.valueOf(199.99));
         createRequest.setCount(15);
@@ -136,7 +136,7 @@ public class ProductFlowE2ETest {
                         .header("Authorization", salesToken)
                         .param("search", "Chair"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].name").value("Ergonomic Chair"))
+                .andExpect(jsonPath("$.content[0].name").value(" Chair"))
                 .andExpect(jsonPath("$.content[0].count").value(15));
     }
 
@@ -144,7 +144,7 @@ public class ProductFlowE2ETest {
     @DisplayName("E2E: Sales user is forbidden from creating products (403)")
     void salesUser_CannotCreateProduct() throws Exception {
         CreateProductRequest createRequest = new CreateProductRequest();
-        createRequest.setName("Unauthorized Desk");
+        createRequest.setName(" Desk");
         createRequest.setSku("DSK-001");
         createRequest.setPrice(BigDecimal.valueOf(299.99));
         createRequest.setCount(5);

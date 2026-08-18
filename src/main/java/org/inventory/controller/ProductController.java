@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -35,13 +37,19 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProductResponse.ProductData>> getAllProducts(
+    public ResponseEntity<Map<String, Object>> getAllProducts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @PageableDefault(page = 0, size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.getAllProducts(search, minPrice, maxPrice, pageable));
+        Page<ProductResponse.ProductData> productPage = productService.getAllProducts(search, minPrice, maxPrice, pageable);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("content", productPage.getContent());
+        response.put("pageNo", productPage.getNumber());
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")

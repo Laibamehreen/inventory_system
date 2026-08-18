@@ -35,14 +35,16 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**", "/uploads/**").permitAll()
-                        .requestMatchers("/api/v1/users/**").hasRole("OWNER")
-                        .requestMatchers("/api/v1/sales/daily", "/api/v1/sales/monthly").hasRole("OWNER")
-                        .requestMatchers("/api/v1/dashboard/**").hasRole("OWNER")
+                        .requestMatchers("/api/auth/**", "/api/v1/auth/**", "/uploads/**").permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/sales").hasAnyRole("OWNER", "SALES_USER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/products/**").hasAnyRole("OWNER", "SALES_USER")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/products/**").hasRole("OWNER")
+                        // Owner endpoints
+                        .requestMatchers("/api/users/**", "/api/v1/users/**").hasRole("OWNER")
+                        .requestMatchers("/api/sales/daily", "/api/v1/sales/daily", "/api/sales/monthly", "/api/v1/sales/monthly").hasRole("OWNER")
+                        .requestMatchers("/api/dashboard/**", "/api/v1/dashboard/**").hasRole("OWNER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/sales", "/api/v1/sales").hasAnyRole("OWNER", "SALES_USER")
+                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/v1/products/**").hasAnyRole("OWNER", "SALES_USER")
+                        .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/v1/products/**").hasRole("OWNER")
 
                         .anyRequest().authenticated()
                 )
