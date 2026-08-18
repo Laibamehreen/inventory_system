@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: inventory-service
+
+  profiles:
+    active: dev
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+logging:
+  level:
+   org.springframework.security: DEBUG   #detailed logs
+
+app:
+  manager:
+    username: admin_manager
+    password: Admin@1375
+
+  jwt:
+    expiration-ms: 86400000
