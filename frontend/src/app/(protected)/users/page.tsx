@@ -59,17 +59,14 @@ export default function UsersPage() {
 
   const { data: users = [], isLoading } = useQuery<UserResponse[]>({
     queryKey: ["users"],
-    queryFn: async () => [],
-    initialData: [],
+    queryFn: async () => (await api.get("/api/v1/users")).data,
   });
 
   const toggleStatus = useMutation({
     mutationFn: async ({ userId, enabled }: { userId: number; enabled: boolean }) =>
       (await api.patch(`/api/v1/users/${userId}/status`, { enabled })).data as UserResponse,
     onSuccess: (updated: UserResponse) => {
-      queryClient.setQueryData<UserResponse[]>(["users"], (old = []) =>
-        old.map((u) => (u.id === updated.id ? updated : u))
-      );
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast.success(`User ${updated.enabled ? "enabled" : "disabled"}`);
     },
     onError: () => toast.error("Failed to update status"),
@@ -116,10 +113,7 @@ export default function UsersPage() {
       ).data as UserResponse;
     },
     onSuccess: (newUser: UserResponse) => {
-      queryClient.setQueryData<UserResponse[]>(["users"], (old = []) => [
-        newUser,
-        ...old,
-      ]);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       toast.success(`User "${newUser.username}" created successfully`);
       setOpen(false);
       setUsername("");
