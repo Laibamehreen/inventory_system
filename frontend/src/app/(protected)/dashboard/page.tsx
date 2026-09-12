@@ -121,16 +121,16 @@ export default function DashboardPage() {
               {monthlySales ? (
                 <ResponsiveContainer width="100%" height={320}>
                   <BarChart data={monthlySales} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                     <XAxis 
                       dataKey="month" 
-                      tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} 
                       tickLine={false}
                       axisLine={false}
                       dy={10}
                     />
                     <YAxis 
-                      tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} 
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(value) => `$${value}`}
@@ -138,18 +138,19 @@ export default function DashboardPage() {
                     />
                     <Tooltip
                       formatter={(v) => [`$${Number(v).toLocaleString()}`, "Revenue"]}
-                      cursor={{ fill: "hsl(var(--secondary))" }}
+                      cursor={{ fill: "var(--secondary)" }}
                       contentStyle={{ 
                         borderRadius: 8, 
-                        border: "1px solid hsl(var(--border))", 
-                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid var(--border)", 
+                        backgroundColor: "var(--card)",
+                        color: "var(--foreground)",
                         fontSize: 12,
                         boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)"
                       }}
                     />
                     <Bar 
                       dataKey="revenue" 
-                      fill="hsl(var(--foreground))" 
+                      fill="var(--foreground)" 
                       radius={[4, 4, 0, 0]} 
                       barSize={32}
                     />
