@@ -20,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -52,6 +54,13 @@ public class UserService {
 
         User saved = userRepository.save(user);
         return mapToResponse(saved);
+    }
+
+    public List<UserResponse> getAllSalesUsers() {
+        return userRepository.findAll().stream()
+                .filter(u -> u.getRole() == Role.SALES_USER)
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Transactional
