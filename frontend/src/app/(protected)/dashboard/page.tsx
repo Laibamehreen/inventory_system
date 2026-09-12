@@ -45,28 +45,28 @@ export default function DashboardPage() {
   return (
     <PageWrapper>
       <Topbar title="Dashboard Overview" />
-      <main className="p-6 md:p-8 space-y-8 relative z-10">
+      <main className="p-6 md:p-8 space-y-8">
         
         {/* Welcome Section */}
         <motion.div 
           initial={{ opacity: 0, y: -10 }} 
           animate={{ opacity: 1, y: 0 }} 
-          transition={{ duration: 0.5 }}
-          className="space-y-1"
+          transition={{ duration: 0.4 }}
+          className="space-y-1.5"
         >
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-br from-white to-white/50 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Welcome back
           </h1>
-          <p className="text-muted-foreground">Here is your inventory and sales performance.</p>
+          <p className="text-sm text-muted-foreground">Here is your inventory and sales performance.</p>
         </motion.div>
 
         {/* Stat Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {isLoading ? (
             <>
-              <Skeleton className="h-32 rounded-2xl bg-white/5 backdrop-blur-md" />
-              <Skeleton className="h-32 rounded-2xl bg-white/5 backdrop-blur-md" />
-              <Skeleton className="h-32 rounded-2xl bg-white/5 backdrop-blur-md" />
+              <Skeleton className="h-[120px] rounded-xl" />
+              <Skeleton className="h-[120px] rounded-xl" />
+              <Skeleton className="h-[120px] rounded-xl" />
             </>
           ) : (
             <>
@@ -97,49 +97,40 @@ export default function DashboardPage() {
 
         {/* Revenue Chart */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
+          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
         >
-          <Card className="backdrop-blur-xl bg-card border-white/10 shadow-2xl overflow-hidden relative group">
-            {/* Ambient glow behind chart */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
-            
-            <CardHeader className="pb-6 relative z-10 border-b border-white/5">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20 shadow-inner">
-                  <BarChart3 className="h-5 w-5 text-primary" />
+          <Card className="shadow-sm border-border">
+            <CardHeader className="pb-6 border-b border-border/50">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-md bg-secondary text-secondary-foreground">
+                  <BarChart3 className="h-4 w-4" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-semibold text-foreground tracking-tight">
+                  <CardTitle className="text-base font-medium text-foreground">
                     Revenue Trend
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Gross performance for {now.getFullYear()}
                   </p>
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="pt-6 relative z-10">
+            <CardContent className="pt-6">
               {monthlySales ? (
                 <ResponsiveContainer width="100%" height={320}>
                   <BarChart data={monthlySales} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={1} />
-                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="4 4" stroke="hsl(var(--border))" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                     <XAxis 
                       dataKey="month" 
-                      tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} 
+                      tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
                       tickLine={false}
                       axisLine={false}
                       dy={10}
                     />
                     <YAxis 
-                      tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} 
+                      tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(value) => `$${value}`}
@@ -147,27 +138,26 @@ export default function DashboardPage() {
                     />
                     <Tooltip
                       formatter={(v) => [`$${Number(v).toLocaleString()}`, "Revenue"]}
-                      cursor={{ fill: "hsl(var(--primary) / 0.1)" }}
+                      cursor={{ fill: "hsl(var(--secondary))" }}
                       contentStyle={{ 
-                        borderRadius: 12, 
+                        borderRadius: 8, 
                         border: "1px solid hsl(var(--border))", 
                         backgroundColor: "hsl(var(--card))",
-                        backdropFilter: "blur(12px)",
-                        fontSize: 13,
-                        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)"
+                        fontSize: 12,
+                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)"
                       }}
                     />
                     <Bar 
                       dataKey="revenue" 
-                      fill="url(#colorRevenue)" 
-                      radius={[6, 6, 0, 0]} 
-                      barSize={40}
+                      fill="hsl(var(--foreground))" 
+                      radius={[4, 4, 0, 0]} 
+                      barSize={32}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
                 <div className="h-[320px] w-full flex items-center justify-center">
-                  <Skeleton className="h-[320px] w-full rounded-xl bg-white/5" />
+                  <Skeleton className="h-[320px] w-full rounded-lg" />
                 </div>
               )}
             </CardContent>
