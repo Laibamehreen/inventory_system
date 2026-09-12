@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import type { PageResponse, ProductData } from "@/types";
 export default function RecordSalePage() {
   const { user } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [productId, setProductId] = useState<string>("");
   const [quantity, setQuantity] = useState("1");
@@ -49,6 +50,14 @@ export default function RecordSalePage() {
         quantity: Number(quantity),
         userId: user.id,
       });
+      
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["sales-monthly-chart"] });
+      queryClient.invalidateQueries({ queryKey: ["daily-sales"] });
+      queryClient.invalidateQueries({ queryKey: ["monthly-sales"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["products-all"] });
+
       toast.success("Sale recorded successfully");
       router.push(user.role === "OWNER" ? "/sales/daily" : "/products");
     } catch (err: unknown) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ interface FormState {
 export default function AddProductPage() {
   const { user } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -62,6 +64,10 @@ export default function AddProductPage() {
       fd.append("product", new Blob([JSON.stringify(payload)], { type: "application/json" }));
       if (imageFile) fd.append("image", imageFile);
       await api.post("/api/v1/products", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      
       toast.success("Product added successfully");
       router.push("/products");
     } catch (err: unknown) {
