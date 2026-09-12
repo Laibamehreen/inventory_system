@@ -39,3 +39,12 @@ logs/
 
 ### Environment files ###
 .env
+
+### Node / Next.js ###
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.env*.local
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
