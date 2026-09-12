@@ -120,7 +120,7 @@ export default function DashboardPage() {
             <CardContent className="pt-6">
               {monthlySales ? (
                 <ResponsiveContainer width="100%" height={320}>
-                  <BarChart data={monthlySales} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <BarChart data={monthlySales} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                     <XAxis 
                       dataKey="month" 
@@ -133,8 +133,13 @@ export default function DashboardPage() {
                       tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} 
                       tickLine={false}
                       axisLine={false}
-                      tickFormatter={(value) => `$${value}`}
-                      dx={-10}
+                      width={60}
+                      tickFormatter={(value) => {
+                        if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+                        if (value >= 1000) return `$${(value / 1000).toFixed(0)}k`;
+                        return `$${value}`;
+                      }}
+                      dx={-5}
                     />
                     <Tooltip
                       formatter={(v) => [`$${Number(v).toLocaleString()}`, "Revenue"]}
