@@ -9,7 +9,7 @@ import org.inventory.repository.ProductRepository;
 import org.inventory.repository.SaleRepository;
 import org.inventory.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,85 +26,139 @@ public class DummyDataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final SaleRepository saleRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        if (productRepository.count() == 0) {
-            System.out.println("No products found, initializing dummy data...");
+        if (productRepository.count() < 100) {
+            System.out.println("Existing data is too small, wiping and initializing HEFTY dummy data...");
+            saleRepository.deleteAll();
+            productRepository.deleteAll();
+            
+            Random random = new Random();
 
-            // Get owner user
+            // 1. Create Users
             User owner = userRepository.findByUsername("owner")
                     .orElseGet(() -> {
-                        // Create one if it doesn't exist for some reason
                         User newOwner = User.builder()
                                 .username("owner")
-                                .password("$2a$10$w09P2rFw3Q8LpS6/C600m.oR3/O3tBq.tHqJ0319rV1y3iQoGzYVy") // "password" encoded, depends on system but let's assume it's created or we can fetch it
+                                .password(passwordEncoder.encode("password"))
                                 .role(Role.OWNER)
                                 .enabled(true)
                                 .build();
                         return userRepository.save(newOwner);
                     });
 
-            // 1. Create Products
+            List<User> allUsers = new ArrayList<>();
+            allUsers.add(owner);
+
+            for (int i = 1; i <= 10; i++) {
+                final String uName = "sales_" + i;
+                User salesUser = userRepository.findByUsername(uName).orElseGet(() -> {
+                    User u = User.builder()
+                            .username(uName)
+                            .password(passwordEncoder.encode("password"))
+                            .role(Role.SALES_USER)
+                            .enabled(true)
+                            .build();
+                    return userRepository.save(u);
+                });
+                allUsers.add(salesUser);
+            }
+
+            // 2. Create Products (~100 products)
+            String[] brands = {"TechPro", "Quantum", "Nexus", "Cyber", "Aero", "Pulse", "Zenith", "Apex", "Vanguard", "Nova"};
+            String[] items = {"Mouse", "Keyboard", "Monitor", "Headphones", "Microphone", "Webcam", "Chair", "Desk", "Cable", "Charger", "Laptop Stand", "Mousepad", "Speaker", "SSD", "RAM"};
+            
             List<Product> products = new ArrayList<>();
-            products.add(createProduct("Wireless Mouse", "MOU-001", "29.99", 150));
-            products.add(createProduct("Mechanical Keyboard", "KEY-002", "89.99", 50));
-            products.add(createProduct("27-inch Monitor", "MON-003", "249.99", 30));
-            products.add(createProduct("USB-C Hub", "HUB-004", "45.00", 200));
-            products.add(createProduct("Noise Cancelling Headphones", "HDP-005", "199.99", 75));
-            products.add(createProduct("Ergonomic Chair", "CHR-006", "350.00", 20));
+            int skuCounter = 1000;
+            
+            for (String brand : brands) {
+                for (String item : items) {
+                    // Only generate 100 products out of 150 possible combinations
+                    if (products.size() >= 100) break;
+                    
+                    String name = brand + " " + item;
+                    String sku = "SKU-" + (skuCounter++);
+                    
+                    // Random price between 10.00 and 500.00
+                    double price = 10.0 + (490.0 * random.nextDouble());
+                    // Random stock count between 50 and 1000
+                    int count = 50 + random.nextInt(950);
 
-            productRepository.saveAll(products);
+                    products.add(Product.builder()
+                            .name(name)
+                            .sku(sku)
+                            .price(BigDecimal.valueOf(price))
+                            .count(count)
+                            .build());
+                }
+            }
 
-            // 2. Create Sales
-            Random random = new Random();
+            products = productRepository.saveAll(products);
+
+            // 3. Create Sales (~10,000 sales across the last 24 months)
+            List<Sale> salesBatch = new ArrayList<>();
             int currentYear = LocalDateTime.now().getYear();
             int currentMonth = LocalDateTime.now().getMonthValue();
+            
+            int totalSalesCount = 0;
 
-            List<Sale> sales = new ArrayList<>();
+            System.out.println("Generating dummy sales...");
+            for (int monthOffset = 24; monthOffset >= 0; monthOffset--) {
+                int targetMonth = currentMonth - monthOffset;
+                int targetYear = currentYear;
+                
+                while (targetMonth <= 0) {
+                    targetMonth += 12;
+                    targetYear--;
+                }
 
-            // Distribute sales across the last 6 months (or up to current month)
-            for (int month = Math.max(1, currentMonth - 5); month <= currentMonth; month++) {
-                // Generate 15-30 sales per month
-                int numSales = 15 + random.nextInt(15);
+                // 200-600 sales per month
+                int numSales = 200 + random.nextInt(400);
                 
                 for (int i = 0; i < numSales; i++) {
                     Product p = products.get(random.nextInt(products.size()));
-                    int quantity = 1 + random.nextInt(5);
+                    User u = allUsers.get(random.nextInt(allUsers.size()));
+                    int quantity = 1 + random.nextInt(10);
                     
-                    // Generate a random day in the month (assuming 28 days to be safe)
+                    // Random day in the month (assume 28 to be safe)
                     int day = 1 + random.nextInt(27);
-                    // Random time
-                    int hour = 9 + random.nextInt(9);
+                    int hour = 8 + random.nextInt(12);
                     int minute = random.nextInt(60);
 
-                    LocalDateTime saleDate = LocalDateTime.of(currentYear, month, day, hour, minute);
+                    LocalDateTime saleDate = LocalDateTime.of(targetYear, targetMonth, day, hour, minute);
 
                     Sale sale = Sale.builder()
                             .product(p)
-                            .user(owner)
+                            .user(u)
                             .quantity(quantity)
                             .unitPrice(p.getPrice())
                             .totalPrice(p.getPrice().multiply(new BigDecimal(quantity)))
                             .saleDate(saleDate)
                             .build();
 
-                    sales.add(sale);
+                    salesBatch.add(sale);
+                    
+                    // Batch saving to prevent OutOfMemory and speed up insertion
+                    if (salesBatch.size() >= 1000) {
+                        saleRepository.saveAll(salesBatch);
+                        totalSalesCount += salesBatch.size();
+                        salesBatch.clear();
+                    }
                 }
             }
+            
+            if (!salesBatch.isEmpty()) {
+                saleRepository.saveAll(salesBatch);
+                totalSalesCount += salesBatch.size();
+            }
 
-            saleRepository.saveAll(sales);
-            System.out.println("Dummy data initialization complete! Created " + products.size() + " products and " + sales.size() + " sales.");
+            System.out.println("HEFTY Dummy data initialization complete!");
+            System.out.println("Users: " + allUsers.size());
+            System.out.println("Products: " + products.size());
+            System.out.println("Sales: " + totalSalesCount);
         }
-    }
-
-    private Product createProduct(String name, String sku, String price, int count) {
-        return Product.builder()
-                .name(name)
-                .sku(sku)
-                .price(new BigDecimal(price))
-                .count(count)
-                .build();
     }
 }
